@@ -1,0 +1,20 @@
+apiVersion: eksctl.io/v1alpha5
+kind: ClusterConfig
+
+metadata:
+  name: cluster-test
+  region: us-east-1
+  version: "1.32"
+
+iam:
+  serviceRoleARN: "arn:aws:iam::471112734651:role/LabRole"
+
+managedNodeGroups:
+  - name: ng-lab
+    instanceType: t3.medium
+    desiredCapacity: 2
+    minSize: 2
+    maxSize: 2
+    amiFamily: AmazonLinux2
+    iam:
+      instanceRoleARN: "arn:aws:iam::471112734651:role/LabRole"

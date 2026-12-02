@@ -1,0 +1,24 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Python
+__pycache__/
+*.pyc
+
+# Secrets / local env
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+kubeconfig*
+.kube/
+.aws/
+
+# Local logs/temp
+*.log
+*.tmp
