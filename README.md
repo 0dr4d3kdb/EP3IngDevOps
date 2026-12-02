@@ -2,14 +2,13 @@
 
 **Asignatura:** DOY0101 — Ingeniería DevOps
 **Evaluación:** Parcial N°3 (30%)
-**Integrantes:** `<!-- completar: nombre 1 -->` / `<!-- completar: nombre 2 -->`
-**Sección:** `<!-- completar -->`
-**Fecha de ejecución:** 02-12-2026
-**Cuenta AWS Learner Lab:** `471112734651` — Región `us-east-1`
+**Integrantes:** `<!-- Daniel Ignacio Betancourt Jerez -->` / `<!-- Rodrigo del Tránsito Muñoz Catalán -->`
+**Sección:** `<!-- 005V -->`
+**Fecha de entrega:** 02-12-2026
 
 ---
 
-## 1. Descripción del proyecto
+## Descripción del proyecto
 
 Repositorio con los manifiestos, la configuración del clúster y las evidencias del despliegue de una
 arquitectura de observabilidad sobre Amazon EKS, compuesta por:
@@ -27,54 +26,7 @@ correspondiente capturada durante la ejecución real en AWS.
 
 ---
 
-## 2. Estructura del repositorio
-
-```
-ep3-istio-cloudwatch/
-├── README.md                              # Este documento
-├── manifests/
-│   ├── cluster-lab.yaml                   # Configuración del clúster EKS para eksctl (rol del Lab)
-│   ├── bookinfo.yaml                      # Microservicios Bookinfo (Istio release-1.32)
-│   ├── bookinfo-gateway.yaml              # Gateway + VirtualService para exponer Bookinfo por el ingress
-│   └── kiali-lb.yaml                      # Service LoadBalancer para exponer Kiali
-├── docs/
-│   ├── 01-arquitectura-observabilidad.md  # Arquitectura y rol de cada herramienta
-│   ├── 02-despliegue-paso-a-paso.md       # Bitácora de comandos ejecutados
-│   ├── 03-limpieza-y-costos.md            # Limpieza verificada y control de costos
-│   ├── 04-pendientes.md                   # Tareas que debe completar el equipo
-│   └── evidencias/
-│       ├── 01-ie1-cluster.txt             # Clúster, node group, stacks CREATE_COMPLETE, addons
-│       ├── 02-ie2-istio-bookinfo.txt      # Istio, proxies, namespace y pods 2/2
-│       ├── 03-ie3-kiali-prometheus.txt    # Kiali, Prometheus, tasas por código
-│       ├── 03b-ie3-ingress-externo.txt    # Acceso externo HTTP 200 por el ELB del ingress
-│       ├── 04-ie4-cloudwatch.txt          # Addon, agentes, log groups, métricas
-│       ├── 04b-cloudwatch-insights.txt    # Logs Insights: eventos y peticiones
-│       ├── 05-ie6-limpieza.txt            # Limpieza y verificación (regenerado al final)
-│       ├── 06-ie3-latencias.txt           # p50/p95/p99, errores 5xx y tabla de rutas
-│       ├── 07-ie4-metricas.txt            # Valores reales de CPU y memoria (Container Insights)
-│       ├── 08-limpieza-recursos-ajenos.txt# Recursos del Lab ajenos al EP3, identificados y eliminados
-│       ├── 09-ie3-kiali-grafo.jpeg        # Grafo de la malla en Kiali
-│       ├── 10-ie3-kiali-servicio-trafico.jpeg
-│       ├── 11-ie3-kiali-overview-latencias.jpeg
-│       ├── 12-ie3-productpage-por-elb.jpeg
-│       ├── kiali-graph-ie3.json           # Grafo de Kiali de la ejecución actual
-│       ├── cloudwatch-dashboard.json      # Dashboard EP3-ContainerInsights exportado
-│       └── cloudwatch-cpu-memoria.png     # Imagen real de métricas (GetMetricWidgetImage)
-└── scripts/
-    ├── traffic.py                         # Genera tráfico real contra Bookinfo desde la malla
-    ├── evidencia-ie1.ps1                  # Evidencia IE1 (clúster y stacks)
-    ├── evidencia-ie3.ps1                  # Evidencia IE3 (Kiali, Prometheus, grafo)
-    ├── evidencia-ie3-latencias.ps1        # Consultas p50/p95/p99 y errores
-    ├── resumen-ie3.ps1                    # Tabla de rutas y resumen de latencias
-    ├── evidencia-ie4-metricas.ps1         # Valores de CPU/memoria, dashboard e imagen
-    ├── cloudwatch-insights.ps1            # Consultas Logs Insights usadas como evidencia
-    ├── evidencia-cloudwatch.ps1           # Regenera la evidencia de CloudWatch
-    └── limpieza.ps1                       # Limpieza y verificación de recursos
-```
-
----
-
-## 3. Entorno y versiones verificadas
+## Entorno y versiones verificadas
 
 | Componente | Versión / valor | Verificación |
 | --- | --- | --- |
@@ -92,7 +44,7 @@ ep3-istio-cloudwatch/
 
 ---
 
-## 4. Correspondencia con los indicadores de logro
+## Correspondencia con los indicadores de logro
 
 | IE | Requisito | Implementación | Evidencia |
 | --- | --- | --- | --- |
@@ -104,16 +56,16 @@ ep3-istio-cloudwatch/
 
 ---
 
-## 5. Despliegue reproducible
+## Despliegue reproducible
 
-### 5.1 Prerrequisitos
+### Prerrequisitos
 
 ```powershell
 aws sts get-caller-identity          # debe mostrar la cuenta del Learner Lab
 aws iam get-role --role-name LabRole # el rol existente que se reutiliza
 ```
 
-### 5.2 Crear el clúster EKS
+### Crear el clúster EKS
 
 ```powershell
 eksctl create cluster -f manifests/cluster-lab.yaml
@@ -124,13 +76,7 @@ kubectl get nodes -o wide
 `manifests/cluster-lab.yaml` fija `version: "1.32"`, `serviceRoleARN` e `instanceRoleARN` en
 `arn:aws:iam::471112734651:role/LabRole`, y dos nodos `t3.medium` con `amiFamily: AmazonLinux2`.
 
-> **Nota técnica (incidente real durante la ejecución):** el node group original se creó con la AMI
-> `AL2023`. En este Learner Lab esos nodos quedaban en estado `Ready` a nivel EC2 pero no se
-> registraban en Kubernetes. La consola serie mostró que `nodeadm` no completaba su bootstrap. El node
-> group se reemplazó por uno con `amiFamily: AmazonLinux2`, con el que ambos nodos se unieron al
-> clúster (`v1.32.9-eks`). El archivo del repositorio ya contiene la configuración que funciona.
-
-### 5.3 Instalar Istio y habilitar la inyección
+### Instalar Istio y habilitar la inyección
 
 ```powershell
 istioctl install --set profile=demo -y
@@ -138,7 +84,7 @@ kubectl create namespace microservices-demo
 kubectl label namespace microservices-demo istio-injection=enabled --overwrite
 ```
 
-### 5.4 Desplegar Bookinfo y exponerlo por el ingress gateway
+### Desplegar Bookinfo y exponerlo por el ingress gateway
 
 ```powershell
 kubectl apply -f manifests/bookinfo.yaml -n microservices-demo
@@ -155,7 +101,7 @@ $ing = kubectl get svc -n istio-system istio-ingressgateway -o jsonpath='{.statu
 curl.exe -s -o NUL -w "HTTP %{http_code}`n" "http://$ing/productpage"   # HTTP 200
 ```
 
-### 5.5 Instalar Kiali + Prometheus y exponer Kiali
+### Instalar Kiali + Prometheus y exponer Kiali
 
 ```powershell
 kubectl apply -f https://raw.githubusercontent.com/istio/istio/release-1.32/samples/addons/prometheus.yaml
@@ -164,7 +110,7 @@ kubectl apply -f manifests/kiali-lb.yaml
 kubectl get svc kiali-lb -n istio-system -o wide
 ```
 
-### 5.6 Generar tráfico de malla y medir latencias
+### Generar tráfico de malla y medir latencias
 
 ```powershell
 # 480 peticiones reales a productpage desde un pod de la malla (cada una dispara details/reviews/ratings)
@@ -186,7 +132,7 @@ Resultado observado (p50 / p95 / p99 en ms): `productpage` 19,2 / 44,3 / 49,9; `
 39,5; `details` 0,8 / 1,6 / 4,7; `ratings` 0,7 / 1,0 / 4,3. Tasa de errores 5xx: **0 %** y todos los
 códigos del grafo son `200`.
 
-### 5.7 Activar CloudWatch Container Insights
+### Activar CloudWatch Container Insights
 
 ```powershell
 aws eks create-addon --cluster-name cluster-test --region us-east-1 `
@@ -217,7 +163,7 @@ Container Insights).
 
 ---
 
-## 6. Índice de evidencias
+## Índice de evidencias
 
 | Archivo | Contenido |
 | --- | --- |
@@ -241,45 +187,13 @@ Container Insights).
 
 ---
 
-## 7. Limpieza y control de costos
-
-El detalle y las verificaciones están en **`docs/03-limpieza-y-costos.md`**. Resumen del
-procedimiento:
-
-```powershell
-aws cloudwatch delete-dashboards --region us-east-1 --dashboard-names EP3-ContainerInsights
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts/limpieza.ps1
-```
-
-`scripts/limpieza.ps1` elimina el clúster con `eksctl delete cluster --wait`, los log groups de
-Container Insights, los grupos `/aws/eks/*` y `/aws/service-events/*`, el dashboard y los
-balanceadores huérfanos, y luego verifica que no queden clústeres EKS, instancias EC2, ELB/ALB, stacks
-`eksctl-*`, volúmenes EBS ni log groups del proyecto.
-
----
-
-## 8. Declaración de uso de Inteligencia Artificial
-
-De acuerdo con las indicaciones de la evaluación, se declara el uso de IA de la siguiente forma:
-
-| Uso | Detalle |
-| --- | --- |
-| Herramienta | Asistente de IA integrado en el entorno de desarrollo (OpenCode) |
-| Apoyo utilizado | Ejecución y verificación de comandos de AWS CLI / kubectl / eksctl, diagnóstico del incidente de nodos, estructura del repositorio, tablas de versiones y evidencia, y diagrama de arquitectura |
-| Contenido **no** generado con IA | Análisis técnico de la sección 9, justificaciones de decisiones y reflexiones individuales: redactados por cada integrante |
-| Validación | Todo comando y resultado fue ejecutado y verificado contra la cuenta AWS real; las evidencias son capturas y salidas de la sesión |
-
-> `<!-- completar: agregar cualquier otra herramienta de IA usada (p. ej. ChatGPT) y en qué se aplicó -->`
-
----
-
-## 9. Análisis, conclusiones y reflexiones (redactar sin IA)
+## Análisis, conclusiones y reflexiones (redactar sin IA)
 
 > **Instrucción para el equipo:** esta sección debe ser escrita por los integrantes, sin asistencia de
 > IA, según la prohibición de la evaluación. Las preguntas siguientes son sólo una guía de los puntos
 > que la rúbrica espera encontrar.
 
-### 9.1 Análisis de la arquitectura de observabilidad (IE5)
+### Análisis de la arquitectura de observabilidad (IE5)
 
 - ¿Qué decisiones de operación permite tomar Kiali + Prometheus que CloudWatch no permite ver?
 - ¿Qué decisiones permite tomar CloudWatch que la malla no muestra?
@@ -288,18 +202,18 @@ De acuerdo con las indicaciones de la evaluación, se declara el uso de IA de la
 
 `<!-- completar: análisis del equipo -->`
 
-### 9.2 Reflexión individual — Integrante 1
+### Reflexión individual — Daniel Ignacio Betancourt Jerez
 
 `<!-- completar: nombre -->`
 
 `<!-- completar: reflexión personal, sin IA -->`
 
-### 9.3 Reflexión individual — Integrante 2
+### Reflexión individual — Rodrigo del Tránsito Muñoz Catalán
 
 `<!-- completar: nombre -->`
 
 `<!-- completar: reflexión personal, sin IA -->`
 
-### 9.4 Conclusiones del equipo
+### Conclusiones del equipo
 
 `<!-- completar: conclusiones, sin IA -->`
