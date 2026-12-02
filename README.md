@@ -44,18 +44,6 @@ correspondiente capturada durante la ejecución real en AWS.
 
 ---
 
-## Correspondencia con los indicadores de logro
-
-| IE | Requisito | Implementación | Evidencia |
-| --- | --- | --- | --- |
-| **IE1** | Clúster EKS con eksctl, rol del Lab, sin roles nuevos | `manifests/cluster-lab.yaml` + clúster `cluster-test` `ACTIVE` con 2 nodos `Ready` y stacks `eksctl-cluster-test-*` en `CREATE_COMPLETE` | `docs/evidencias/01-ie1-cluster.txt` |
-| **IE2** | Istio + inyección de sidecars + microservicios comunicándose | Istio `1.32.0`, namespace `microservices-demo` con `istio-injection=enabled`, 6 pods `2/2 Running` | `docs/evidencias/02-ie2-istio-bookinfo.txt` |
-| **IE3** | Kiali + Prometheus, expuesto por LoadBalancer, grafo con tráfico real, rutas, latencias y errores | `kiali-lb` con hostname público, Kiali `v2.34.1` + Prometheus `3.10.0`, Bookinfo accesible por el ELB del ingress (HTTP 200), grafo de 5 apps / 7 versiones / 17 conexiones (4 apps de negocio), p50/p95/p99 por servicio y 0 % de errores 5xx | `03-ie3-kiali-prometheus.txt`, `03b-ie3-ingress-externo.txt`, `06-ie3-latencias.txt`, `09`–`12*.jpeg`, `kiali-graph-ie3.json` || **IE4** | CloudWatch Container Insights: CPU, memoria y logs | Addon `ACTIVE`, agentes `Running` en 2 nodos, 4 log groups, valores reales de CPU (~6 %) y memoria (~41–46 %) de nodos, métricas por contenedor, dashboard `EP3-ContainerInsights` y logs consultables por Logs Insights | `04-ie4-cloudwatch.txt`, `04b-cloudwatch-insights.txt`, `07-ie4-metricas.txt`, `cloudwatch-dashboard.json`, `cloudwatch-cpu-memoria.png` |
-| **IE5** | Documentar arquitectura de observabilidad y su aporte a las decisiones | `docs/01-arquitectura-observabilidad.md` (descripción técnica) + sección 9 de este README (**análisis del equipo**) | — |
-| **IE6** | Limpieza completa y control de costos | `docs/03-limpieza-y-costos.md` con verificación de clúster, nodos, balanceadores y log groups eliminados | `docs/evidencias/05-ie6-limpieza.txt` |
-
----
-
 ## Despliegue reproducible
 
 ### Prerrequisitos
