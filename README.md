@@ -151,35 +151,7 @@ Container Insights).
 
 ---
 
-## Índice de evidencias
-
-| Archivo | Contenido |
-| --- | --- |
-| `docs/evidencias/01-ie1-cluster.txt` | Identidad AWS, rol `LabRole`, `describe-cluster`, `describe-nodegroup`, stacks `eksctl-cluster-test-*` en `CREATE_COMPLETE`, addons y nodos `Ready` |
-| `docs/evidencias/02-ie2-istio-bookinfo.txt` | `istioctl version` (10 proxies), `proxy-status`, labels del namespace, pods 2/2, servicios y componentes de la malla |
-| `docs/evidencias/03-ie3-kiali-prometheus.txt` | Servicios expuestos, API de estado de Kiali, resumen del grafo y tasas de Prometheus por código |
-| `docs/evidencias/03b-ie3-ingress-externo.txt` | Gateway/VirtualService y tres peticiones externas HTTP 200 por el ELB del ingress |
-| `docs/evidencias/04-ie4-cloudwatch.txt` | Addon, pods del agente, log groups, conteo de métricas de CPU/memoria |
-| `docs/evidencias/04b-cloudwatch-insights.txt` | Logs Insights: eventos por pod y peticiones `GET /productpage` con código 200 |
-| `docs/evidencias/05-ie6-limpieza.txt` | Salida de la limpieza y verificación de recursos eliminados |
-| `docs/evidencias/06-ie3-latencias.txt` | PromQL de p50/p95/p99, tasa de error, tabla de rutas del grafo y resumen de latencias |
-| `docs/evidencias/07-ie4-metricas.txt` | Valores reales de CPU/memoria de nodos y contenedores, imagen y dashboard validado |
-| `docs/evidencias/08-limpieza-recursos-ajenos.txt` | Infraestructura del laboratorio ajena al EP3: identificación y eliminación |
-| `docs/evidencias/09-ie3-kiali-grafo.jpeg` | Grafo de la malla en Kiali (versiones, tasas y latencias por arista) |
-| `docs/evidencias/10-ie3-kiali-servicio-trafico.jpeg` | Vista de servicio `productpage` con tráfico entrante y saliente |
-| `docs/evidencias/11-ie3-kiali-overview-latencias.jpeg` | Overview de Kiali con errores 0,00 % y latencia por servicio |
-| `docs/evidencias/12-ie3-productpage-por-elb.jpeg` | Bookinfo servido por el ELB público del ingress gateway |
-| `docs/evidencias/kiali-graph-ie3.json` | Grafo de Kiali de la ejecución actual (16 nodos, 17 aristas, solo códigos 200) |
-| `docs/evidencias/cloudwatch-dashboard.json` | Dashboard `EP3-ContainerInsights` (2 widgets, 10 series) |
-| `docs/evidencias/cloudwatch-cpu-memoria.png` | Imagen de métricas generada por CloudWatch (`get-metric-widget-image`) |
-
----
-
-## Análisis, conclusiones y reflexiones (redactar sin IA)
-
-> **Instrucción para el equipo:** esta sección debe ser escrita por los integrantes, sin asistencia de
-> IA, según la prohibición de la evaluación. Las preguntas siguientes son sólo una guía de los puntos
-> que la rúbrica espera encontrar.
+## Análisis, conclusiones y reflexiones 
 
 ### Análisis de la arquitectura de observabilidad (IE5)
 
