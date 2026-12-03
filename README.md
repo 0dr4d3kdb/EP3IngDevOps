@@ -40,7 +40,7 @@ correspondiente capturada durante la ejecución real en AWS.
 | Addon CloudWatch | `amazon-cloudwatch-observability` `v8.0.1-eksbuild.1`, `ACTIVE` | `aws eks describe-addon` |
 
 > No se crearon roles IAM nuevos. El clúster y el node group usan el rol `LabRole` provisto por el
-> Learner Lab, tal como exige el enunciado.
+> Learner Lab.
 
 ---
 
@@ -151,29 +151,50 @@ Container Insights).
 
 ---
 
+## 8. Declaración de uso de Inteligencia Artificial
+
+De acuerdo con las indicaciones de la evaluación, se declara el uso de IA de la siguiente forma:
+
+| Uso | Detalle |
+| --- | --- |
+| Herramienta | Asistente de IA integrado en el entorno de desarrollo (OpenCode) |
+| Apoyo utilizado | Ejecución y verificación de comandos de AWS CLI / kubectl / eksctl, diagnóstico del incidente de nodos, estructura del repositorio, tablas de versiones y evidencia, y diagrama de arquitectura |
+| Contenido **no** generado con IA | Análisis técnico de la sección 9, justificaciones de decisiones y reflexiones individuales: redactados por cada integrante |
+| Validación | Todo comando y resultado fue ejecutado y verificado contra la cuenta AWS real; las evidencias son capturas y salidas de la sesión |
+
+---
+
 ## Análisis, conclusiones y reflexiones 
 
 ### Análisis de la arquitectura de observabilidad (IE5)
 
+Durante el despliegue usamos dos capas de observabilidad: una para el tráfico entre microservicios (Istio + Prometheus + Kiali) y otra para la infraestructura del clúster (Amazon CloudWatch con Container Insights).
+
 - ¿Qué decisiones de operación permite tomar Kiali + Prometheus que CloudWatch no permite ver?
+-R: Kiali nos permitió ver el grafo completo de la malla. Como los servicios se llaman entre sí, las dependencias y cuánto tarda cada uno en responder. Por ejemplo, detectamos que `productpage` llamaba a `details`, `reviews` y `ratings`, y observamos las latencias como p95 de 44,3 ms en `productpage` y 23,8 ms en `reviews`. También vimos que todos los códigos de respuesta eran 200 después del arranque, salvo un 503 inicial cuando `reviews` aún estaba iniciando y todavia no arrancaba.
+
 - ¿Qué decisiones permite tomar CloudWatch que la malla no muestra?
+- R: CloudWatch nos mostró por ejemplo: como el consumo de CPU y memoria de los nodos `t3.medium` (que rondaban 6 % de CPU y entreun  40 y 46 % de memoria) y los LOGS de los contenedores. Esto nos ayudó a confirmar que el error 503 inicial no se debía a falta de recursos del nodo, sino al tiempo de arranque.
+
 - ¿Cómo se complementan ambas capas ante un incidente concreto observado durante la ejecución?
+- R: Observamos, que ambas capas se complementaron. Kiali nos ayudó a identificar cual era el servicio que estaba fallando o presentando una lentitud. CloudWatch nos permitió confirmar si el nodo tenia los recursos suficientes. También revisamos el comportamiento, luego de de que el servicio terminara de arrancar y checkeamos que los LOGS coincidieran con las marcas de tiempo.
+
 - ¿Qué limitaciones tuvo el entorno Learner Lab y cómo condicionaron el diseño?
+- R: Una limitación del Learner Lab (algo habitual). Fue que no se podían crear roles IAM nuevos. Este problema lo habiamos comprobado en otros ramos de desarrollo en entornos de AWS. Tuvimos que reutilizar el rol `LabRole` que viene por defecto. Y al principio los nodos configurados con la AMI AL2023 no se podian unirse al clúster por problemas de compatibilidad con los permisos, así que tuvimos que cambiar a Amazon Linux 2 para poder desplegarlos.
 
-`<!-- completar: análisis del equipo -->`
+### Reflexión individual — Integrante 1
 
-### Reflexión individual — Daniel Ignacio Betancourt Jerez
+# Rodrigo Muños Catalan
 
-`<!-- completar: nombre -->`
+- A nivel personal, este encargo me sirvió para poder aterrizar cómo se comportan los microservicios en un entorno real/produccion y no solo en teoría o desarrollo local. Lo que más me costó al inicio fue el problema con las restricciones del labotarorio de AWS, por no poder crear roles IAM y tener que adaptar todo al LabRole existente para trabajar en el desarrollo de la actividad. 
 
-`<!-- completar: reflexión personal, sin IA -->`
+### Reflexión individual — Integrante 2
 
-### Reflexión individual — Rodrigo del Tránsito Muñoz Catalán
+# Daniel Betancourt
 
-`<!-- completar: nombre -->`
-
-`<!-- completar: reflexión personal, sin IA -->`
+- Para mí, el mayor aprendizaje estuvo en la parte de la observabilidad y los diagnósticos de errores. Cuando uno ve un error 503 en una aplicación desplegada, lo primero que uno piensa es que falta capacidad/recursos en los servidores o que algo se cayó. Sin embargo, al cruzar los datos de Prometheus y Kiali con las métricas de CloudWatch. Ademas pude comprobar como los nodos t3.medium iban sobrados de CPU y memoria, y que el problema era simplemente el tiempo de arranque de reviews. Me llevo como lección práctica que no basta con desplegar un clúster; saber leer las métricas correctas evita tomar malas decisiones, como escalar infraestructura cuando no hace falta.
 
 ### Conclusiones del equipo
 
-`<!-- completar: conclusiones, sin IA -->`
+Como equipo, pudimos implementar una malla de servicios como Istio junto con herramientas de monitoreo de infraestructura. descubriendo y confirmando que es fundamental para operar arquitecturas de microservicios con alto indices de seguridad. Atravez del desarrollo comprobamos que las herramienta entregan una foto(screenshot). Por ejemplo Kiali y Prometheus nos permitieron mapear dependencias, obserbar latencias (como los tiempos p95 en productpage y reviews) y los errores a nivel de red, CloudWatch fue clave para validar la salud(healthy) de los nodos y revisar los LOGS de los contenedores.
+Ademas ded confirmar las limitaciones del labotario Academy de AWS. Esto nos obligo a ser flexibles, modificar y adecuar todo para lograr el diseño de la infraestructura, que demandaba el encargo
